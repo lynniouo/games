@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>人稱代名詞配對遊戲</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; touch-action: manipulation; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+    font-family: "Chalkboard SE", "Comic Sans MS", "Microsoft JhengHei", "PingFang TC", sans-serif;
+  }
+
+  /* ---------- 頂部資訊欄 ---------- */
+  #topbar {
+    position: fixed; top: 0; left: 0; width: 100%; height: 64px;
+    background: linear-gradient(180deg, #2f4a6b, #223652);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 20px; z-index: 200; box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+  }
+  #timer, #progress-badge {
+    color: #fff; font-size: clamp(15px, 2.8vw, 26px); font-weight: 900;
+    background: rgba(255,255,255,0.14); padding: 6px 16px; border-radius: 30px;
+  }
+
+  /* ---------- 遊戲主畫面 ---------- */
+  #game-area {
+    position: fixed; top: 64px; left: 0; width: 100%; height: calc(100% - 64px);
+    overflow: hidden;
+    background: linear-gradient(180deg, #cdeaff 0%, #e8f7ff 100%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 16px;
+  }
+
+  .level-tag {
+    font-size: clamp(14px, 2.6vw, 20px); font-weight: 900; color: #2f6bb0;
+    background: #fff; border: 3px solid #2f6bb0; border-radius: 30px;
+    padding: 6px 20px; margin-bottom: 18px;
+  }
+
+  .question-card {
+    background: #fff; border: 6px solid #2f6bb0; border-radius: 24px;
+    padding: 22px 50px; text-align: center; box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+    margin-bottom: 30px; min-width: 200px;
+  }
+  .question-word {
+    font-size: clamp(46px, 11vw, 90px); font-weight: 900; color: #1c3f57; line-height: 1;
+  }
+  .question-hint {
+    font-size: clamp(16px, 3vw, 24px); color: #7a8ba0; font-weight: 700; margin-top: 6px;
+  }
+
+  .options-row {
+    display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; max-width: 90vw;
+  }
+  .option-btn {
+    font-size: clamp(22px, 5vw, 40px); font-weight: 900; color: #fff;
+    background: linear-gradient(180deg, #6fb1ff, #3f8ce8);
+    border: 4px solid #2f6bb0; border-radius: 18px;
+    padding: 16px 26px; min-width: clamp(72px, 15vw, 120px);
+    cursor: pointer; box-shadow: 0 6px 0 #235088;
+    transition: transform 0.08s;
+  }
+  .option-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #235088; }
+  .option-btn.correct-flash {
+    background: linear-gradient(180deg, #6be08a, #34a853); border-color: #1f7a37;
+    box-shadow: 0 6px 0 #1f7a37;
+  }
+  .option-btn.wrong-flash {
+    animation: shake 0.35s ease;
+    background: linear-gradient(180deg, #ff8b7b, #e74c3c); border-color: #b5301f;
+    box-shadow: 0 6px 0 #b5301f;
+  }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-6px); }
+    80% { transform: translateX(6px); }
+  }
+
+  /* ---------- 彈窗共用 ---------- */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(20, 40, 60, 0.72);
+    display: flex; align-items: center; justify-content: center; z-index: 500;
+  }
+  .overlay.hidden { display: none; }
+  .panel {
+    background: #fffaf0; border-radius: 24px; padding: 34px 40px;
+    text-align: center; box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+    border: 6px solid #3f8ce8; max-width: 92vw; max-height: 86vh; overflow-y: auto;
+  }
+  .panel h1 { font-size: clamp(22px, 5vw, 34px); color: #2f6bb0; margin: 0 0 10px; }
+  .panel p { font-size: clamp(15px, 3vw, 21px); color: #444; margin: 8px 0; line-height: 1.7; text-align: left; }
+  .big-btn {
+    font-size: clamp(18px, 4vw, 28px); font-weight: 900; color: #fff;
+    background: linear-gradient(180deg, #4CD964, #34a853);
+    border: none; border-radius: 40px; padding: 12px 36px; cursor: pointer;
+    box-shadow: 0 6px 0 #278a3f; transition: transform 0.08s; margin-top: 16px;
+  }
+  .big-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #278a3f; }
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <div id="timer">⏱ 00:00</div>
+  <div id="progress-badge">關卡 1/2・第 1/5 題</div>
+</div>
+
+<div id="game-area">
+  <div class="level-tag" id="level-tag">第一關：這是什麼意思？</div>
+  <div class="question-card">
+    <div class="question-word" id="question-word">I</div>
+    <div class="question-hint" id="question-hint"></div>
+  </div>
+  <div class="options-row" id="options-row"></div>
+</div>
+
+<div class="overlay" id="start-overlay">
+  <div class="panel">
+    <h1>👦 人稱代名詞大挑戰</h1>
+    <p style="text-align:center;">分成兩關：<br>第一關練習 I / you / he / she / it 的中文意思，<br>第二關練習要搭配 am / is / are 哪一個。<br>答錯沒關係，會有提示音，重新選就好！</p>
+    <div style="text-align:center;"><button class="big-btn" id="start-btn">開始遊戲 ▶</button></div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="transition-overlay">
+  <div class="panel">
+    <h1>🎉 第一關過關！</h1>
+    <p style="text-align:center;">接下來挑戰第二關：<br>看到代名詞，選出要搭配的 am / is / are！</p>
+    <div style="text-align:center;"><button class="big-btn" id="continue-btn">繼續 ▶</button></div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="finish-overlay">
+  <div class="panel">
+    <h1>🏆 全部過關！</h1>
+    <div id="finish-text"></div>
+    <div style="text-align:center;"><button class="big-btn" id="restart-btn">🔁 再玩一次</button></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  const PRONOUNS = [
+    { en: 'I',   zh: '我', verb: 'am'  },
+    { en: 'you', zh: '你', verb: 'are' },
+    { en: 'he',  zh: '他', verb: 'is'  },
+    { en: 'she', zh: '她', verb: 'is'  },
+    { en: 'it',  zh: '它', verb: 'is'  }
+  ];
+  const VERB_OPTIONS = ['am', 'is', 'are'];
+
+  const timerEl = document.getElementById('timer');
+  const progressBadgeEl = document.getElementById('progress-badge');
+  const levelTagEl = document.getElementById('level-tag');
+  const questionWordEl = document.getElementById('question-word');
+  const questionHintEl = document.getElementById('question-hint');
+  const optionsRowEl = document.getElementById('options-row');
+
+  const startOverlay = document.getElementById('start-overlay');
+  const startBtn = document.getElementById('start-btn');
+  const transitionOverlay = document.getElementById('transition-overlay');
+  const continueBtn = document.getElementById('continue-btn');
+  const finishOverlay = document.getElementById('finish-overlay');
+  const finishText = document.getElementById('finish-text');
+  const restartBtn = document.getElementById('restart-btn');
+
+  let state = 'ready'; // ready | level1 | level2 | done
+  let orderL1 = [], orderL2 = [];
+  let idx = 0;
+  let wrongCountsL1 = [0,0,0,0,0];
+  let wrongCountsL2 = [0,0,0,0,0];
+  let elapsedSeconds = 0;
+  let timerInterval = null;
+  let answering = false; // 防止動畫期間連點
+
+  // ---------------- 音效 ----------------
+  let audioCtx = null;
+  function ensureAudio(){
+    if(!audioCtx){
+      try { audioCtx = new (window.AudioContext||window.webkitAudioContext)(); } catch(e){}
+    }
+  }
+  function beep(freq, duration, type, vol, delay){
+    if(!audioCtx) return;
+    const t0 = audioCtx.currentTime + (delay||0);
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type||'square';
+    osc.frequency.setValueAtTime(freq, t0);
+    gain.gain.setValueAtTime(vol||0.15, t0);
+    gain.gain.exponentialRampToValueAtTime(0.001, t0+duration);
+    osc.connect(gain).connect(audioCtx.destination);
+    osc.start(t0);
+    osc.stop(t0+duration+0.02);
+  }
+  function playWrong(){ beep(180,0.10,'sawtooth',0.2,0); beep(120,0.14,'square',0.16,0.05); }
+  function playCorrect(){ beep(523,0.10,'sine',0.2,0); beep(659,0.10,'sine',0.2,0.09); beep(784,0.16,'sine',0.22,0.18); }
+  function playFinish(){ beep(523,0.12,'sine',0.2,0); beep(659,0.12,'sine',0.2,0.12); beep(784,0.12,'sine',0.2,0.24); beep(1046,0.22,'sine',0.24,0.36); }
+
+  function shuffle(arr){
+    const a = arr.slice();
+    for(let i=a.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [a[i],a[j]] = [a[j],a[i]];
+    }
+    return a;
+  }
+
+  function updateHUD(){
+    const mm = Math.floor(elapsedSeconds/60).toString().padStart(2,'0');
+    const ss = Math.floor(elapsedSeconds%60).toString().padStart(2,'0');
+    timerEl.textContent = '⏱ ' + mm + ':' + ss;
+    const levelNum = state === 'level2' ? 2 : 1;
+    const order = levelNum === 1 ? orderL1 : orderL2;
+    const qNum = Math.min(idx+1, order.length || 5);
+    progressBadgeEl.textContent = '關卡 ' + levelNum + '/2・第 ' + qNum + '/5 題';
+  }
+
+  function tickTimer(){
+    if(state === 'done' || state === 'ready') return;
+    elapsedSeconds++;
+    updateHUD();
+  }
+
+  function loadLevel1Question(){
+    levelTagEl.textContent = '第一關：這是什麼意思？';
+    const p = PRONOUNS[orderL1[idx]];
+    questionWordEl.textContent = p.en;
+    questionHintEl.textContent = '請選出正確的中文意思';
+
+    const opts = shuffle(PRONOUNS.map(x => x.zh));
+    optionsRowEl.innerHTML = '';
+    opts.forEach(zh => {
+      const btn = document.createElement('button');
+      btn.className = 'option-btn';
+      btn.textContent = zh;
+      btn.addEventListener('click', () => onAnswer(btn, zh === p.zh));
+      optionsRowEl.appendChild(btn);
+    });
+    updateHUD();
+  }
+
+  function loadLevel2Question(){
+    levelTagEl.textContent = '第二關：要搭配哪個 be動詞？';
+    const p = PRONOUNS[orderL2[idx]];
+    questionWordEl.textContent = p.en;
+    questionHintEl.textContent = '（' + p.zh + '）要用哪一個？';
+
+    const opts = shuffle(VERB_OPTIONS);
+    optionsRowEl.innerHTML = '';
+    opts.forEach(v => {
+      const btn = document.createElement('button');
+      btn.className = 'option-btn';
+      btn.textContent = v;
+      btn.addEventListener('click', () => onAnswer(btn, v === p.verb));
+      optionsRowEl.appendChild(btn);
+    });
+    updateHUD();
+  }
+
+  function onAnswer(btn, isCorrect){
+    if(answering || state === 'ready' || state === 'done') return;
+    answering = true;
+
+    if(isCorrect){
+      btn.classList.add('correct-flash');
+      playCorrect();
+      setTimeout(() => {
+        answering = false;
+        idx++;
+        if(state === 'level1'){
+          if(idx >= orderL1.length){
+            showTransition();
+          } else {
+            loadLevel1Question();
+          }
+        } else if(state === 'level2'){
+          if(idx >= orderL2.length){
+            finishGame();
+          } else {
+            loadLevel2Question();
+          }
+        }
+      }, 700);
+    } else {
+      btn.classList.add('wrong-flash');
+      playWrong();
+      const pronounIdx = state === 'level1' ? orderL1[idx] : orderL2[idx];
+      if(state === 'level1'){ wrongCountsL1[pronounIdx]++; } else { wrongCountsL2[pronounIdx]++; }
+      setTimeout(() => {
+        btn.classList.remove('wrong-flash');
+        answering = false;
+      }, 500);
+    }
+  }
+
+  function showTransition(){
+    state = 'transition';
+    transitionOverlay.classList.remove('hidden');
+  }
+
+  function startLevel2(){
+    transitionOverlay.classList.add('hidden');
+    state = 'level2';
+    idx = 0;
+    orderL2 = shuffle([0,1,2,3,4]);
+    loadLevel2Question();
+  }
+
+  function startGame(){
+    state = 'level1';
+    idx = 0;
+    elapsedSeconds = 0;
+    wrongCountsL1 = [0,0,0,0,0];
+    wrongCountsL2 = [0,0,0,0,0];
+    orderL1 = shuffle([0,1,2,3,4]);
+    orderL2 = [];
+    loadLevel1Question();
+    if(timerInterval) clearInterval(timerInterval);
+    timerInterval = setInterval(tickTimer, 1000);
+  }
+
+  function summaryLines(wrongCounts){
+    const total = wrongCounts.reduce((a,b)=>a+b, 0);
+    if(total === 0){
+      return { total, html: '🌟 全部一次就答對，完全沒有錯！' };
+    }
+    const weak = PRONOUNS
+      .map((p, i) => ({ p, count: wrongCounts[i] }))
+      .filter(x => x.count > 0)
+      .map(x => x.p.en + '（' + x.p.zh + '）錯 ' + x.count + ' 次')
+      .join('、');
+    return { total, html: '答錯了 <b>' + total + '</b> 次。需要加強：' + weak };
+  }
+
+  function finishGame(){
+    state = 'done';
+    if(timerInterval) clearInterval(timerInterval);
+    playFinish();
+    const mm = Math.floor(elapsedSeconds/60);
+    const ss = Math.floor(elapsedSeconds%60);
+    const s1 = summaryLines(wrongCountsL1);
+    const s2 = summaryLines(wrongCountsL2);
+
+    finishText.innerHTML =
+      '<p style="text-align:center;">總共花了 ' + mm + ' 分 ' + ss + ' 秒完成兩關！</p>' +
+      '<p><b>第一關（中文意思）：</b><br>' + s1.html + '</p>' +
+      '<p><b>第二關（be動詞）：</b><br>' + s2.html + '</p>';
+    finishOverlay.classList.remove('hidden');
+  }
+
+  startBtn.addEventListener('click', () => {
+    ensureAudio();
+    if(audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    startOverlay.classList.add('hidden');
+    startGame();
+  });
+
+  continueBtn.addEventListener('click', () => {
+    startLevel2();
+  });
+
+  restartBtn.addEventListener('click', () => {
+    finishOverlay.classList.add('hidden');
+    startGame();
+  });
+
+})();
+</script>
+</body>
+</html>
