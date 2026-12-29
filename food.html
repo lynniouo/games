@@ -1,3 +1,4 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
@@ -346,7 +347,7 @@
       <div class="hero">
         <div class="mascot"><div class="mascot-shape" id="mascotHome"><span class="pupil-l"></span><span class="pupil-r"></span><span class="mouth"></span></div></div>
         <h1>美食拼字派對</h1>
-        <p>蘋果、香蕉、西瓜、橘子、漢堡、三明治、熱狗——把打散的字母排回去，拼出完整單字！</p>
+        <p>蘋果、香蕉、西瓜、橘子、漢堡、三明治、熱狗，加上果汁、水、牛奶、茶、蛋糕、飯、披薩、冰淇淋，一共 15 個——把打散的字母排回去，拼出完整單字！</p>
       </div>
       <div class="word-row" id="wordRow"></div>
       <div class="btn-row" style="justify-content:center;">
@@ -463,7 +464,7 @@
     </div>
   </section>
 
-  <footer class="credit">美食拼字練習遊戲</footer>
+  <footer class="credit">為晨碩量身打造的美食拼字練習遊戲</footer>
 </div>
 
 <script>
@@ -478,7 +479,15 @@ var ICONS = {
   orange: '<svg viewBox="0 0 100 100"><ellipse cx="50" cy="56" rx="36" ry="34" fill="#FF8C3B"/><ellipse cx="38" cy="44" rx="11" ry="7" fill="#FFC084" opacity="0.6"/><rect x="45" y="8" width="8" height="14" rx="4" fill="#7A4A22" transform="rotate(-8 49 15)"/><path d="M53 13 Q68 6 65 20 Q54 22 53 13Z" fill="#4C9A4C"/></svg>',
   hamburger: '<svg viewBox="0 0 100 100"><path d="M16 46 Q16 20 50 20 Q84 20 84 46 Q84 52 76 52 L24 52 Q16 52 16 46Z" fill="#E8A93B"/><circle cx="34" cy="32" r="2.4" fill="#FFF4D6"/><circle cx="48" cy="26" r="2.4" fill="#FFF4D6"/><circle cx="62" cy="31" r="2.4" fill="#FFF4D6"/><circle cx="56" cy="38" r="2.2" fill="#FFF4D6"/><circle cx="40" cy="40" r="2.2" fill="#FFF4D6"/><path d="M14 54 Q50 64 86 54 L86 60 Q50 70 14 60Z" fill="#6FBF4F"/><rect x="16" y="60" width="68" height="14" rx="4" fill="#8A4A24"/><path d="M18 74 Q50 82 82 74 L82 80 Q50 88 18 80Z" fill="#FFD23F"/><ellipse cx="50" cy="86" rx="34" ry="10" fill="#D9A463"/></svg>',
   sandwich: '<svg viewBox="0 0 100 100"><path d="M12 86 L50 14 L88 86 Z" fill="#E8C083"/><path d="M20 80 L50 26 L80 80 Z" fill="#FBE7B8"/><path d="M18 68 L82 68 L78 76 L22 76 Z" fill="#6FBF4F"/><path d="M22 58 L78 58 L75 66 L25 66 Z" fill="#E94F4F"/><path d="M26 48 L74 48 L72 56 L28 56 Z" fill="#F0C468"/></svg>',
-  hotdog: '<svg viewBox="0 0 100 100"><path d="M10 58 Q10 38 30 38 L70 38 Q90 38 90 58 Q90 78 70 78 L30 78 Q10 78 10 58Z" fill="#E8C083"/><ellipse cx="50" cy="56" rx="34" ry="13" fill="#B5542E"/><path d="M20 50 Q35 44 50 50 Q65 56 80 50" stroke="#FFD23F" stroke-width="3" fill="none" stroke-linecap="round"/></svg>'
+  hotdog: '<svg viewBox="0 0 100 100"><path d="M10 58 Q10 38 30 38 L70 38 Q90 38 90 58 Q90 78 70 78 L30 78 Q10 78 10 58Z" fill="#E8C083"/><ellipse cx="50" cy="56" rx="34" ry="13" fill="#B5542E"/><path d="M20 50 Q35 44 50 50 Q65 56 80 50" stroke="#FFD23F" stroke-width="3" fill="none" stroke-linecap="round"/></svg>',
+  juice: '<svg viewBox="0 0 100 100"><path d="M30 28 L70 28 L62 88 Q50 94 38 88 Z" fill="#FFFFFF" stroke="#E0C98F" stroke-width="2"/><path d="M33 44 L67 44 L61 86 Q50 91 39 86 Z" fill="#FFB23B"/><rect x="58" y="6" width="7" height="34" rx="3.5" fill="#E8556B" transform="rotate(14 61 23)"/><ellipse cx="50" cy="28" rx="20" ry="5" fill="#FFD48A"/></svg>',
+  water: '<svg viewBox="0 0 100 100"><path d="M32 26 L68 26 L60 88 Q50 94 40 88 Z" fill="#CBEAFB" stroke="#8FC9E8" stroke-width="2"/><path d="M35 42 L65 42 L59 86 Q50 91 41 86 Z" fill="#6FC3EC"/><circle cx="46" cy="58" r="3" fill="#FFFFFF" opacity="0.6"/><circle cx="56" cy="68" r="2.2" fill="#FFFFFF" opacity="0.6"/></svg>',
+  milk: '<svg viewBox="0 0 100 100"><path d="M28 30 L28 86 L72 86 L72 30 L50 14 L28 30Z" fill="#FFFFFF" stroke="#CFE0E8" stroke-width="2"/><path d="M28 30 L50 40 L72 30 L50 14Z" fill="#DCEBF2"/><rect x="40" y="52" width="20" height="14" rx="2" fill="#6FA8D6"/><rect x="44" y="4" width="4" height="12" fill="#CFE0E8"/></svg>',
+  tea: '<svg viewBox="0 0 100 100"><ellipse cx="50" cy="82" rx="38" ry="7" fill="#E8C083"/><path d="M26 48 L74 48 L70 74 Q50 82 30 74Z" fill="#FFFFFF" stroke="#D8C39A" stroke-width="2"/><path d="M30 54 L70 54 L67 72 Q50 78 33 72Z" fill="#8A5A2A"/><path d="M74 54 Q90 54 88 66 Q86 74 74 70Z" fill="none" stroke="#D8C39A" stroke-width="3"/><path d="M40 40 Q36 32 42 26" stroke="#CBB68A" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M56 40 Q52 32 58 26" stroke="#CBB68A" stroke-width="3" fill="none" stroke-linecap="round"/></svg>',
+  cake: '<svg viewBox="0 0 100 100"><path d="M14 82 L50 24 L86 82 Z" fill="#F3B6C8" stroke="#D987A3" stroke-width="2"/><path d="M22 82 L50 36 L78 82 Z" fill="#FCE4EC"/><rect x="24" y="66" width="52" height="10" fill="#E8556B"/><rect x="28" y="56" width="44" height="8" fill="#FFD23F"/><circle cx="50" cy="26" r="6" fill="#B5283F"/></svg>',
+  rice: '<svg viewBox="0 0 100 100"><path d="M16 50 Q16 80 50 80 Q84 80 84 50 Z" fill="#FFFFFF" stroke="#D8C39A" stroke-width="2"/><path d="M16 50 Q50 64 84 50 Q84 42 50 42 Q16 42 16 50Z" fill="#3F8F3F"/><ellipse cx="50" cy="42" rx="24" ry="8" fill="#FFFFFF"/><circle cx="40" cy="40" r="2" fill="#E8E0C8"/><circle cx="50" cy="38" r="2" fill="#E8E0C8"/><circle cx="60" cy="41" r="2" fill="#E8E0C8"/><rect x="62" y="6" width="4" height="34" rx="2" fill="#C9975C" transform="rotate(18 64 23)"/><rect x="70" y="6" width="4" height="34" rx="2" fill="#C9975C" transform="rotate(18 72 23)"/></svg>',
+  pizza: '<svg viewBox="0 0 100 100"><path d="M50 10 L90 86 L10 86 Z" fill="#F0C468" stroke="#D9A43A" stroke-width="2"/><path d="M50 22 L82 80 L18 80 Z" fill="#FFD23F"/><circle cx="46" cy="46" r="6" fill="#E8556B"/><circle cx="60" cy="58" r="6" fill="#E8556B"/><circle cx="38" cy="64" r="6" fill="#E8556B"/><path d="M14 86 L86 86 L86 92 L14 92Z" fill="#E8C083"/></svg>',
+  icecream: '<svg viewBox="0 0 100 100"><path d="M34 50 L66 50 L52 92 Q50 96 48 92Z" fill="#E8A93B"/><path d="M34 50 L66 50 L62 58 L38 58Z" fill="#C9843A"/><circle cx="50" cy="34" r="26" fill="#FFB6C1"/><circle cx="38" cy="26" r="6" fill="#FFFFFF" opacity="0.5"/><path d="M50 8 Q56 2 58 10" stroke="#5C3A1E" stroke-width="3" fill="none" stroke-linecap="round"/></svg>'
 };
 function iconHtml(key){ return ICONS[key] || ''; }
 
@@ -489,7 +498,15 @@ var WORDS = [
   { key:'orange',     en:'orange',     zh:'橘子' },
   { key:'hamburger',  en:'hamburger',  zh:'漢堡' },
   { key:'sandwich',   en:'sandwich',   zh:'三明治' },
-  { key:'hotdog',     en:'hotdog',     zh:'熱狗' }
+  { key:'hotdog',     en:'hotdog',     zh:'熱狗' },
+  { key:'juice',      en:'juice',      zh:'果汁' },
+  { key:'water',      en:'water',      zh:'水' },
+  { key:'milk',       en:'milk',       zh:'牛奶' },
+  { key:'tea',        en:'tea',        zh:'茶' },
+  { key:'cake',       en:'cake',       zh:'蛋糕' },
+  { key:'rice',       en:'rice',       zh:'飯' },
+  { key:'pizza',      en:'pizza',      zh:'披薩' },
+  { key:'icecream',   en:'icecream',   zh:'冰淇淋' }
 ];
 
 var GAMES = {
